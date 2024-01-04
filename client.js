@@ -10,3 +10,7 @@ socket.on("connect", () => {
 socket.on("disconnect", () => {
     console.log(socket.id); // undefined
 });
+
+socket.on("message", (data) => {
+    console.log({ data });
+});
