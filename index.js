@@ -15,6 +15,13 @@ var socket = new Server(server, {
     }
 });
 
+const myNamespace = socket.of("/my-namespace")
+
+myNamespace.on("connection", (socket) => {
+    console.log("connected to my-namespace");
+    socket.emit("hello", "world");
+});
+
 socket.on('connection', function (client) {
 
     // Create periodical which ends a message to the client every 5 seconds
