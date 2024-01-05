@@ -2,7 +2,7 @@ const { io } = require("socket.io-client");
 const socket = io("ws://localhost:8080/my-namespace");
 const app = require("fastify")();
 app.listen({
-    port: 4000,
+    port: 400,
     logger: true,
 }, (err, address) => {
     if (err) {
