@@ -11,16 +11,18 @@ var socket = new Server(server, {
         methods: ["GET", "POST"]
     }
 });
+const sockets = new Map();
+const routes = new Map();
 
 const myNamespace = socket.of("/my-namespace")
 
 myNamespace.on("connection", (socket) => {
     console.log("connected to my-namespace");
-    socket.emit("hello", "world");
 });
 
 myNamespace.on('connection', function (client) {
     console.log('Client connected: ' + client.id);
+    sockets.set(client.id, client);
     // Create periodical which ends a message to the client every 5 seconds
     var interval = setInterval(function () {
         client.emit('foo', { date: new Date().getTime() });
@@ -31,13 +33,31 @@ myNamespace.on('connection', function (client) {
     });
     client.on('disconnect', function () {
         clearInterval(interval);
-        console.log('Client has disconnected');
-    });
-    client.on("myevent", (data) => {
-        console.log({ data });
-    });
-    client.on("hello", (data) => {
-        console.log({ data });
+        console.log('Client has disconnected: ' + client.id);
+        let sock = sockets.get(client.id);
+        if (sock && sock.routeId) {
+            routes.get(sock.routeId)?.splice(routes.get(sock.routeId)?.indexOf(sock), 1);
+            sockets.delete(client.id);
+        }
     });
 
+    client.on("hello", (data) => {
+        if (data.routeId) {
+            client.routeId = data.routeId;
+            rts = routes.get(data.routeId) || [];
+            rts.push(client);
+            routes.set(data.routeId, rts);
+            sockets.set(client.id, client);
+        }
+    });
+    client.on("hereIam", (data) => {
+        console.log({ data });
+        sockets.get(data?.id)?.emit("hereIam", { ...data, date: new Date().getTime() });
+    });
+    client.on("whereUat", (data) => {
+        routes.get(data?.routeId)?.forEach((socket) => {
+            console.log({ idR: socket.id })
+            socket.emit("whereUat", data);
+        });
+    });
 });

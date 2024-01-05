@@ -14,11 +14,18 @@ app.listen({
 });
 
 socket.on("connect", () => {
-    console.log(socket.id); // x8WIv7-mJelg7on_ALbx
-    socket.send("hello");
-    socket.emit("myevent", { my: "data" });
+    socket.emit("hello", { routeId: "a" });
 });
 
+let i = 0;
+setInterval(() => {
+    i++;
+}, 10 * Math.floor(Math.random()));
+
+socket.on("whereUat", (data) => {
+    console.log({ data });
+    socket.emit("hereIam", { i, ...data });
+});
 
 
 socket.on("disconnect", () => {
