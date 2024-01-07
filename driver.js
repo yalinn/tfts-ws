@@ -3,7 +3,7 @@ const socket = io("ws://localhost:8080/my-namespace");
 const app = require("fastify")();
 
 app.listen({
-    port: 4400,
+    port: 44022,
     logger: true,
 }, (err, address) => {
     if (err) {
@@ -18,13 +18,18 @@ socket.on("connect", () => {
 });
 
 let i = 0;
-setInterval(() => {
-    i++;
-}, 10 * Math.floor(Math.random()));
+
+function interval() {
+    setTimeout(() => {
+        i++;
+        interval()
+    }, 500 + Math.floor(Math.random() * 500));
+}
+interval()
 
 socket.on("whereUat", (data) => {
     console.log({ data });
-    socket.emit("hereIam", { i, ...data });
+    socket.emit("hereIam", { i, ...data, driverId: socket.id });
 });
 
 

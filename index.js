@@ -14,7 +14,34 @@ var socket = new Server(server, {
 const sockets = new Map();
 const routes = new Map();
 
-const myNamespace = socket.of("/my-namespace")
+const myNamespace = socket.of("/my-namespace");
+const ogiSocket = socket.of("/locations");
+
+const ogiSockets = new Map();
+
+ogiSocket.on("connection", (client) => {
+    console.log("connected to ogiSocket");
+    ogiSockets.set(client.id, client);
+    ogiSocket.emit("hello", { id: client.id });
+    client.on("hello", (data) => {
+        if (!data || !data.type) return;
+        client.type = data.type;
+        ogiSockets.set(client.id, client);
+    });
+    client.on("disconnect", () => {
+        if (ogiSockets.has(client.id)) {
+            ogiSockets.delete(client.id);
+        }
+    });
+    client.on("whereUat", (data) => {
+        ogiSockets.values().filter((socket) => socket.type === "driver").forEach((socket) => {
+            socket.emit("whereUat", { ...data, id: client.id });
+        });
+    });
+    client.on("hereIam", (data) => {
+        ogiSockets.get(data?.id)?.emit("hereIam", { ...data, date: new Date().getTime() });
+    });
+});
 
 myNamespace.on("connection", (socket) => {
     console.log("connected to my-namespace");
