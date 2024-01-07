@@ -34,7 +34,7 @@ ogiSocket.on("connection", (client) => {
         }
     });
     client.on("whereUat", (data) => {
-        ogiSockets.values().filter((socket) => socket.type === "driver").forEach((socket) => {
+        ogiSockets.entries().filter((socket) => socket.type === "driver").forEach((socket) => {
             socket.emit("whereUat", { ...data, id: client.id });
         });
     });
