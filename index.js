@@ -35,11 +35,11 @@ ogiSocket.on("connection", (client) => {
     });
     client.on("whereUat", (data) => {
         ogiSockets.forEach((socket) => {
-            if (socket.type === "driver") socket.emit("whereUat", { ...data, id: client.id });
+            if (socket.type === "driver") socket.emit("whereUat", { ...data, clientId: client.id });
         });
     });
     client.on("hereIam", (data) => {
-        ogiSockets.get(data?.id)?.emit("hereIam", { ...data, date: new Date().getTime() });
+        ogiSockets.get(data?.clientId)?.emit("hereIam", { ...data, date: new Date().getTime() });
     });
 });
 
