@@ -35,7 +35,7 @@ ogiSocket.on("connection", (client) => {
     });
     client.on("whereUat", (data) => {
         ogiSockets.forEach((socket) => {
-            if (socket.type === "passenger") socket.emit("whereUat", { ...data, id: client.id });
+            if (socket.type === "driver") socket.emit("whereUat", { ...data, id: client.id });
         });
     });
     client.on("hereIam", (data) => {
