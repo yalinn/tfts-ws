@@ -43,6 +43,11 @@ mainsocket.on("connection", async (client) => {
         return client.disconnect();
     }
     const user = await fetchUser(token);
+    if (!user) {
+        console.log("The client is unauthorized: " + client.id);
+        return client.disconnect();
+    }
+    console.log("The client has connected: " + user.username);
     client.join(user.userType);
     client.on("disconnect", () => {
         console.log("The client has disconnected: " + client.id);
