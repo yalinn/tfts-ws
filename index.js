@@ -1,26 +1,78 @@
-const http = require('http');
-var server = http.createServer();
-server.listen(8081, () => {
-    console.log("Server is running on port 8080");
-});
-
+const { createServer } = require('http');
+const server = createServer();
 const { Server } = require('socket.io');
-var socket = new Server(server, {
+const io = new Server(server, {
     cors: {
         origin: "*",
         methods: ["GET", "POST"]
     }
 });
+server.listen(8081, "0.0.0.0");
+server.on('listening', () => {
+    console.log('listening on port 8081');
+});
+
 const sockets = new Map();
 const routes = new Map();
 
-const myNamespace = socket.of("/my-namespace");
-const ogiSocket = socket.of("/locations");
+const myNamespace = io.of("/my-namespace");
+const ogiSocket = io.of("/locations");
+
+function fetchUser(token) {
+    return fetch("https://tfts.yalin.app/session", {
+        headers: {
+            Authorization: "Bearer " + token,
+        },
+    }).then((res) => {
+        if (res.ok) {
+            return res.json();
+        }
+        throw new Error("Unauthorized");
+    }).then((user) => {
+        return user;
+    }).catch((error) => {
+        return null;
+    });
+}
+
+const mainsocket = io.of("/");
+mainsocket.on("connection", async (client) => {
+    const token = client.handshake.auth["token"];
+    if (!token) {
+        console.log("The client is unauthorized: " + client.id);
+        return client.disconnect();
+    }
+    const user = await fetchUser(token);
+    client.join(user.userType);
+    client.on("disconnect", () => {
+        console.log("The client has disconnected: " + client.id);
+    });
+    client.on("join", ({ room }) => {
+        if (!room || typeof room !== "string") return;
+        if (client.rooms.has(room)) return;
+        client.join(room);
+    });
+    client.on("leave", ({ room }) => {
+        if (!room || typeof room !== "string") return;
+        if (!client.rooms.has(room)) return;
+        client.leave(room);
+    });
+    client.on("start_route", ({ routeId, location }) => {
+        if (user.userType !== "driver") return;
+        if (!routeId || typeof routeId !== "string") return;
+        mainsocket.broadcast.to(routeId).emit("bus_location", { location, driver: user.id });
+    });
+    client.on("location", ({ routeId, location }) => {
+        if (user.userType !== "driver") return;
+        if (!routeId || typeof routeId !== "string") return;
+        mainsocket.to(routeId).emit("bus_location", { location, driver: user.id });
+    });
+});
 
 const ogiSockets = new Map();
 
 ogiSocket.on("connection", (client) => {
-    console.log("connected to ogiSocket");
+    console.log("connected to ogiSocket"); // x8WIv7-mJelg7on_ALbx
     ogiSockets.set(client.id, client);
     ogiSocket.emit("hello", { id: client.id });
     client.on("hello", (data) => {
