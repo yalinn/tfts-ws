@@ -69,10 +69,9 @@ mainsocket.on("connection", async (client) => {
         mainsocket.broadcast.to(routeId).emit("bus_location", { location, driver: user.id });
     });
     client.on("location", ({ routeId, location }) => {
-        console.log({ routeId, location })
-        console.log(`${user.username} is at ${location.lat}, ${location.lng}`);
         if (user.userType !== "driver") return;
         if (!routeId || typeof routeId !== "string") return;
+        console.log(`${user.username} is at ${location.latitude}, ${location.longitude}`);
         mainsocket.to(routeId).emit("bus_location", { location, driver: user.id });
     });
     client.on("join_route", ({ routeId }) => {
