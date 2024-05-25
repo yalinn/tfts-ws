@@ -72,6 +72,15 @@ mainsocket.on("connection", async (client) => {
         if (!routeId || typeof routeId !== "string") return;
         mainsocket.to(routeId).emit("bus_location", { location, driver: user.id });
     });
+    client.on("join_route", ({ routeId }) => {
+        if (user.userType !== "passenger") return;
+        if (!routeId || typeof routeId !== "string") return;
+        client.join(routeId);
+        const driver = mainsocket.in("driver").connected[user.id];
+        if (driver) {
+            driver.emit("join_route", { passenger: user.id, routeId });
+        }
+    });
 });
 
 const ogiSockets = new Map();
