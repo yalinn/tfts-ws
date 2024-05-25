@@ -63,16 +63,19 @@ mainsocket.on("connection", async (client) => {
         client.leave(room);
     });
     client.on("start_route", ({ routeId, location }) => {
+        console.log(`${user.username} started the route ${routeId}`);
         if (user.userType !== "driver") return;
         if (!routeId || typeof routeId !== "string") return;
         mainsocket.broadcast.to(routeId).emit("bus_location", { location, driver: user.id });
     });
     client.on("location", ({ routeId, location }) => {
+        console.log(`${user.username} is at ${location.lat}, ${location.lng}`);
         if (user.userType !== "driver") return;
         if (!routeId || typeof routeId !== "string") return;
         mainsocket.to(routeId).emit("bus_location", { location, driver: user.id });
     });
     client.on("join_route", ({ routeId }) => {
+        console.log(`${user.username} joined the route ${routeId}`);
         if (user.userType !== "passenger") return;
         if (!routeId || typeof routeId !== "string") return;
         client.join(routeId);
@@ -82,6 +85,7 @@ mainsocket.on("connection", async (client) => {
         }
     });
     client.on("leave_route", ({ routeId }) => {
+        console.log(`${user.username} left the route ${routeId}`);
         if (user.userType !== "passenger") return;
         if (!routeId || typeof routeId !== "string") return;
         client.leave(routeId);
