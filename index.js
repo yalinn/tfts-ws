@@ -79,20 +79,20 @@ mainsocket.on("connection", async (client) => {
         if (user.userType !== "passenger") return;
         if (!routeId || typeof routeId !== "string") return;
         client.join(routeId);
-        const driver = mainsocket.in("driver").connected[user.id];
+        /* const driver = mainsocket.in("driver").connected[user.id];
         if (driver) {
             driver.emit("join_route", { passenger: user.id, routeId });
-        }
+        } */
     });
     client.on("leave_route", ({ routeId }) => {
         console.log(`${user.username} left the route ${routeId}`);
         if (user.userType !== "passenger") return;
         if (!routeId || typeof routeId !== "string") return;
         client.leave(routeId);
-        const driver = mainsocket.in("driver").connected[user.id];
+        /* const driver = mainsocket.in("driver").connected[user.id];
         if (driver) {
             driver.emit("leave_route", { passenger: user.id, routeId });
-        }
+        } */
     });
 });
 
